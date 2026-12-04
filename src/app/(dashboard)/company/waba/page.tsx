@@ -12,6 +12,8 @@ export default function WabaPage() {
       connectWaba: (payload) => companyApi.connectWaba(payload),
       syncAll: () => companyApi.syncWaba(),
       syncWaba: (wabaAccountId) => companyApi.syncWabaAccount(wabaAccountId),
+      reconnectWaba: (wabaAccountId, payload) =>
+        companyApi.reconnectWabaAccount(wabaAccountId, payload),
       activateWaba: (wabaAccountId) => companyApi.activateWaba(wabaAccountId),
       disconnectWaba: (wabaAccountId) => companyApi.disconnectWabaAccount(wabaAccountId),
       addPhoneNumber: (payload) => companyApi.addPhoneNumber(payload),

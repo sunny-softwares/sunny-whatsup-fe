@@ -49,32 +49,9 @@ export function MetaEmbeddedSignupButton({
       return;
     }
 
-    if (window.FB) {
-      setSdkReady(true);
-      return;
-    }
-
-    window.fbAsyncInit = () => {
-      window.FB?.init({
-        appId: ENV.META.APP_ID,
-        cookie: true,
-        xfbml: true,
-        version: ENV.META.GRAPH_VERSION,
-      });
-      setSdkReady(true);
-    };
-
-    const id = 'meta-jssdk';
-    if (!document.getElementById(id)) {
-      const js = document.createElement('script');
-      js.id = id;
-      js.async = true;
-      js.defer = true;
-      js.crossOrigin = 'anonymous';
-      js.src = 'https://connect.facebook.net/en_US/sdk.js';
-      document.body.appendChild(js);
-    }
-
+    // Registered on every mount — including when the SDK is already loaded
+    // (e.g. a dialog opened a second time) — so the popup's WABA id is always
+    // captured.
     const sessionListener = (event: MessageEvent) => {
       if (typeof event.data !== 'string') return;
       try {
@@ -96,6 +73,32 @@ export function MetaEmbeddedSignupButton({
       }
     };
     window.addEventListener('message', sessionListener);
+
+    if (window.FB) {
+      setSdkReady(true);
+    } else {
+      window.fbAsyncInit = () => {
+        window.FB?.init({
+          appId: ENV.META.APP_ID,
+          cookie: true,
+          xfbml: true,
+          version: ENV.META.GRAPH_VERSION,
+        });
+        setSdkReady(true);
+      };
+
+      const id = 'meta-jssdk';
+      if (!document.getElementById(id)) {
+        const js = document.createElement('script');
+        js.id = id;
+        js.async = true;
+        js.defer = true;
+        js.crossOrigin = 'anonymous';
+        js.src = 'https://connect.facebook.net/en_US/sdk.js';
+        document.body.appendChild(js);
+      }
+    }
+
     return () => window.removeEventListener('message', sessionListener);
   }, []);
 

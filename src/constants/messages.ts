@@ -153,6 +153,12 @@ export const UI_MESSAGES = {
     SYNCED_ONE: (name: string) => `“${name}” refreshed from Meta.`,
     SYNCED_ALL: 'All WhatsApp Business Accounts refreshed from Meta.',
     SYNC_FAILURES: (names: string) => `Could not refresh: ${names}.`,
+    RECONNECT: 'Reconnect',
+    RECONNECT_TITLE: (name: string) => `Reconnect “${name}”`,
+    RECONNECT_DESCRIPTION: (wabaId: string) =>
+      `Use this when the Meta connection was lost — e.g. sync or sending fails because the access token expired or was revoked. In the Meta popup, select the same business account (WABA ID ${wabaId}). Phone numbers, templates and message history are kept.`,
+    RECONNECT_BUTTON: 'Reconnect with Meta',
+    RECONNECTED: (name: string) => `“${name}” reconnected to Meta.`,
     CONNECT_ANOTHER: 'Connect another account',
     CONNECT_ANOTHER_TITLE: 'Connect another WhatsApp Business Account',
     CONNECT_ANOTHER_DESCRIPTION:
