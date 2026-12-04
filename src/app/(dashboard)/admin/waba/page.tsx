@@ -45,6 +45,8 @@ function AdminWabaInner() {
       connectWaba: (payload) => superAdminApi.connectCompanyWaba(companyId, payload),
       syncAll: () => superAdminApi.syncCompanyWaba(companyId),
       syncWaba: (wabaAccountId) => superAdminApi.syncCompanyWabaAccount(companyId, wabaAccountId),
+      reconnectWaba: (wabaAccountId, payload) =>
+        superAdminApi.reconnectCompanyWabaAccount(companyId, wabaAccountId, payload),
       activateWaba: (wabaAccountId) => superAdminApi.activateCompanyWaba(companyId, wabaAccountId),
       disconnectWaba: (wabaAccountId) =>
         superAdminApi.disconnectCompanyWabaAccount(companyId, wabaAccountId),

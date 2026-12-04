@@ -25,6 +25,13 @@ export interface ConnectWabaPayload {
   redirect_uri?: string;
 }
 
+// Re-authorising an existing WABA via Embedded Signup: the popup's auth code
+// plus the WABA it reported (the backend rejects a different WABA).
+export interface ReconnectWabaPayload {
+  code: string;
+  waba_id?: string;
+}
+
 export interface AddPhoneNumberPayload {
   // Country calling code and national number, digits only.
   cc: string;
@@ -112,6 +119,13 @@ export const companyApi = {
   async syncWabaAccount(wabaAccountId: string) {
     const { data } = await apiClient.post<ApiResponseSuccess<WabaAccountSummary[]>>(
       API_ROUTES.COMPANY.WABA_ACCOUNT_SYNC(wabaAccountId),
+    );
+    return data;
+  },
+  async reconnectWabaAccount(wabaAccountId: string, payload: ReconnectWabaPayload) {
+    const { data } = await apiClient.post<ApiResponseSuccess<WabaAccountSummary[]>>(
+      API_ROUTES.COMPANY.WABA_ACCOUNT_RECONNECT(wabaAccountId),
+      payload,
     );
     return data;
   },

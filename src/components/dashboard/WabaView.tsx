@@ -20,6 +20,7 @@ import type {
   AddPhoneEmbeddedPayload,
   AddPhoneNumberPayload,
   ConnectWabaPayload,
+  ReconnectWabaPayload,
 } from '@/lib/api/company.api';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { MetaEmbeddedSignupButton } from '@/components/meta/MetaEmbeddedSignupButton';
@@ -57,6 +58,11 @@ export interface WabaViewApi {
   syncAll: () => Promise<{ data: SyncAllWabasResult }>;
   // The per-WABA actions return the refreshed WABA list.
   syncWaba: (wabaAccountId: string) => Promise<{ data: WabaAccountSummary[] }>;
+  // Re-authorises a WABA via Embedded Signup when its Meta connection is lost.
+  reconnectWaba: (
+    wabaAccountId: string,
+    payload: ReconnectWabaPayload,
+  ) => Promise<{ data: WabaAccountSummary[] }>;
   activateWaba: (wabaAccountId: string) => Promise<{ data: WabaAccountSummary[] }>;
   disconnectWaba: (wabaAccountId: string) => Promise<{ data: DisconnectWabaResult }>;
   // Adds a number to a WABA on Meta (OTP flow); returns that refreshed WABA.
@@ -112,6 +118,7 @@ export function WabaView({
   const [connectAnotherOpen, setConnectAnotherOpen] = useState(false);
 
   const [activateTarget, setActivateTarget] = useState<WabaAccountSummary | null>(null);
+  const [reconnectTarget, setReconnectTarget] = useState<WabaAccountSummary | null>(null);
   const [disconnectTarget, setDisconnectTarget] = useState<WabaAccountSummary | null>(null);
   const [addPhoneTarget, setAddPhoneTarget] = useState<WabaAccountSummary | null>(null);
   const [defaultTarget, setDefaultTarget] = useState<PhoneNumber | null>(null);
@@ -234,6 +241,18 @@ export function WabaView({
     } finally {
       setSyncingId(null);
     }
+  };
+
+  // Errors stay inside the dialog (it remains open) so the user can retry.
+  const handleReconnect = ({ code, wabaId }: { code: string; wabaId?: string }) => {
+    const target = reconnectTarget;
+    if (!target) return;
+    return run(async () => {
+      const res = await apiRef.current.reconnectWaba(target.id, { code, waba_id: wabaId });
+      setWabas(res.data);
+      setReconnectTarget(null);
+      setNotice(UI_MESSAGES.WABA_ACCOUNTS.RECONNECTED(wabaName(target)));
+    });
   };
 
   const handleActivate = () => {
@@ -428,6 +447,10 @@ export function WabaView({
                   syncing={syncingId === w.id}
                   onActivate={() => setActivateTarget(w)}
                   onSync={() => handleSyncOne(w)}
+                  onReconnect={() => {
+                    resetMessages();
+                    setReconnectTarget(w);
+                  }}
                   onDisconnect={() => setDisconnectTarget(w)}
                   onAddPhone={() => setAddPhoneTarget(w)}
                   onSetDefault={setDefaultTarget}
@@ -452,6 +475,34 @@ export function WabaView({
             </DialogDescription>
           </DialogHeader>
           {connectForm}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!reconnectTarget}
+        onOpenChange={(next) => (busy || next ? null : setReconnectTarget(null))}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {reconnectTarget
+                ? UI_MESSAGES.WABA_ACCOUNTS.RECONNECT_TITLE(wabaName(reconnectTarget))
+                : ''}
+            </DialogTitle>
+            <DialogDescription className="mt-1">
+              {reconnectTarget
+                ? UI_MESSAGES.WABA_ACCOUNTS.RECONNECT_DESCRIPTION(reconnectTarget.waba_id)
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <MetaEmbeddedSignupButton
+              onSuccess={handleReconnect}
+              disabled={busy}
+              label={UI_MESSAGES.WABA_ACCOUNTS.RECONNECT_BUTTON}
+            />
+            {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          </div>
         </DialogContent>
       </Dialog>
 

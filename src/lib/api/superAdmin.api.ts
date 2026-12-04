@@ -27,6 +27,7 @@ import type {
   AddPhoneEmbeddedPayload,
   AddPhoneNumberPayload,
   ConnectWabaPayload,
+  ReconnectWabaPayload,
   RequestPhoneCodePayload,
 } from './company.api';
 
@@ -143,6 +144,17 @@ export const superAdminApi = {
   async syncCompanyWabaAccount(companyId: string, wabaAccountId: string) {
     const { data } = await apiClient.post<ApiResponseSuccess<WabaAccountSummary[]>>(
       API_ROUTES.SUPER_ADMIN.COMPANY_WABA_ACCOUNT_SYNC(companyId, wabaAccountId),
+    );
+    return data;
+  },
+  async reconnectCompanyWabaAccount(
+    companyId: string,
+    wabaAccountId: string,
+    payload: ReconnectWabaPayload,
+  ) {
+    const { data } = await apiClient.post<ApiResponseSuccess<WabaAccountSummary[]>>(
+      API_ROUTES.SUPER_ADMIN.COMPANY_WABA_ACCOUNT_RECONNECT(companyId, wabaAccountId),
+      payload,
     );
     return data;
   },

@@ -85,6 +85,8 @@ export const API_ROUTES = {
       `/super-admin/companies/${companyId}/waba/accounts/${wabaAccountId}/activate`,
     COMPANY_WABA_ACCOUNT_SYNC: (companyId: string, wabaAccountId: string) =>
       `/super-admin/companies/${companyId}/waba/accounts/${wabaAccountId}/sync`,
+    COMPANY_WABA_ACCOUNT_RECONNECT: (companyId: string, wabaAccountId: string) =>
+      `/super-admin/companies/${companyId}/waba/accounts/${wabaAccountId}/reconnect`,
     COMPANY_WABA_ACCOUNT_DISCONNECT: (companyId: string, wabaAccountId: string) =>
       `/super-admin/companies/${companyId}/waba/accounts/${wabaAccountId}/disconnect`,
     COMPANY_WABA_PHONES: (companyId: string) =>
@@ -163,6 +165,8 @@ export const API_ROUTES = {
     WABA_ACCOUNT_ACTIVATE: (wabaAccountId: string) =>
       `/company/waba/accounts/${wabaAccountId}/activate`,
     WABA_ACCOUNT_SYNC: (wabaAccountId: string) => `/company/waba/accounts/${wabaAccountId}/sync`,
+    WABA_ACCOUNT_RECONNECT: (wabaAccountId: string) =>
+      `/company/waba/accounts/${wabaAccountId}/reconnect`,
     WABA_ACCOUNT_DISCONNECT: (wabaAccountId: string) =>
       `/company/waba/accounts/${wabaAccountId}/disconnect`,
     WABA_PHONES: '/company/waba/phone-numbers',

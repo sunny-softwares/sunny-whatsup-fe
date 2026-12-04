@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Plus, RefreshCw, Unlink, Zap } from 'lucide-react';
+import { CheckCircle2, PlugZap, Plus, RefreshCw, Unlink, Zap } from 'lucide-react';
 import { PHONE_CODE_VERIFICATION_STATUS, PHONE_PLATFORM_TYPE, UI_MESSAGES } from '@/constants';
 import { cn, formatDate } from '@/lib/utils';
 import type { PhoneNumber, WabaAccountSummary } from '@/types';
@@ -24,6 +24,8 @@ interface WabaAccountCardProps {
   syncing: boolean;
   onActivate: () => void;
   onSync: () => void;
+  // Re-runs Meta Embedded Signup for this WABA (lost / expired connection).
+  onReconnect: () => void;
   onDisconnect: () => void;
   onAddPhone: () => void;
   onSetDefault: (phone: PhoneNumber) => void;
@@ -41,6 +43,7 @@ export function WabaAccountCard({
   syncing,
   onActivate,
   onSync,
+  onReconnect,
   onDisconnect,
   onAddPhone,
   onSetDefault,
@@ -109,6 +112,9 @@ export function WabaAccountCard({
             <Button size="sm" variant="outline" onClick={onSync} disabled={disabled}>
               <RefreshCw className={cn('mr-2 h-4 w-4', syncing && 'animate-spin')} />
               {syncing ? UI_MESSAGES.COMPANY.WABA_SYNCING : UI_MESSAGES.WABA_ACCOUNTS.SYNC_ONE}
+            </Button>
+            <Button size="sm" variant="outline" onClick={onReconnect} disabled={disabled}>
+              <PlugZap className="mr-2 h-4 w-4" /> {UI_MESSAGES.WABA_ACCOUNTS.RECONNECT}
             </Button>
             <Button size="sm" variant="destructive" onClick={onDisconnect} disabled={disabled}>
               <Unlink className="mr-2 h-4 w-4" /> {UI_MESSAGES.WABA_ACCOUNTS.DISCONNECT}
